@@ -540,6 +540,13 @@ the save in reverse and releases the cells. Allocation and release balance out
 over a frame : the bench watches the head of the free cell list, which is what
 a leak would move.
 
+The cells fill the video half page `$4000-$5FFF` down from `cell_start_adr`
+(`$6000`) : `nb_free_cells` cells of 64 bytes, 128 by default, the whole half
+page. A game that keeps part of the half page for something else (a sprite
+stream manager, [spritestream](spritestream.md)) declares fewer before including
+the pack, `nb_free_cells equ 24` : the cells then take `$5A00-$5FFF`, the rest
+is its own. Both are `IFNDEF` : a game that declares neither is unchanged.
+
 An overlay sprite — a `draw` or compressed image — skips all of that. It is
 never backed up and never erased, so it stays on screen until something else
 paints over it. Note that `rsv_bgdata` is **not** a way to tell the two apart:

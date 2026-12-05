@@ -169,8 +169,11 @@ window and the sprite's page the cart window : the manager lives in the video
 half page `$4000-$5FFF`. gfxlock mounts there the half of the buffer it draws,
 so each half holds a copy of the manager and that buffer's save stack ; the
 two copies differ only by the direct page address of their stack's top.
-A game whose sprite pack uses the half page (background erase mode) cannot
-have both.
+A game whose sprite pack uses the half page (background erase mode) shares
+it : the pack's cells at its top, fewer of them (`nb_free_cells`,
+[sprites](sprites.md), *Backgrounds*), the manager's region below them. Its
+frame erases the pack's sprites, restores the streams, draws the streams,
+then the pack's sprites : each erased in the reverse order of its drawing.
 
 **The frame.** Inside the loop's single gfxlock section : `restore` first,
 then the draws. The bytes a draw saves are put back by the next `restore` of
@@ -179,6 +182,12 @@ the same buffer, two images later. After a cut, `init`.
 **Interrupts.** S is the save stack while a walker runs : an interrupt
 pushes below its top, on free space. `STACK` must leave room for the
 interrupt's own pushes below the deepest frame.
+The end record is the one exception : `restore` pulls it, then S is above
+it until the restore walker reloads the caller's S, and an interrupt taken
+in between pushes over it. `wr.end` writes its code back before it leaves
+(6 cycles a restore) : without it, the next restore of that buffer read the
+interrupt's pushes as a record and jumped through them (seen on the TO8 in
+L'Aigle d'Or, an illegal opcode a few hundred frames in, 05/12/2026).
 
 ## The guard
 
