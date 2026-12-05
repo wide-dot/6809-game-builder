@@ -182,6 +182,12 @@ the same buffer, two images later. After a cut, `init`.
 **Interrupts.** S is the save stack while a walker runs : an interrupt
 pushes below its top, on free space. `STACK` must leave room for the
 interrupt's own pushes below the deepest frame.
+The end record is the one exception : `restore` pulls it, then S is above
+it until the restore walker reloads the caller's S, and an interrupt taken
+in between pushes over it. `wr.end` writes its code back before it leaves
+(6 cycles a restore) : without it, the next restore of that buffer read the
+interrupt's pushes as a record and jumped through them (seen on the TO8 in
+L'Aigle d'Or, an illegal opcode a few hundred frames in, 05/12/2026).
 
 ## The guard
 

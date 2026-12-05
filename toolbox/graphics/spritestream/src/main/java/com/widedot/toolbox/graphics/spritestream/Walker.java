@@ -498,7 +498,11 @@ final class Walker {
 					.op("jmp", "[b,x]");
 			out.add(r);
 			Block re = new Block(PF + ".wr.end");
-			re.label(re.name).op("leas", "-3,s").op("sts", top).op("lds", saveS).op("rts");
+			// the end record is read again by every restore, but S passed it : an
+			// interrupt taken between its pull and this leas pushes over it, so
+			// its code is written back (the Y word it carries is never used)
+			re.label(re.name).op("leas", "-3,s").op("ldb", "#" + PF + ".REND").op("stb", ",s").op("sts", top)
+					.op("lds", saveS).op("rts");
 			out.add(re);
 			Map<String, String> seqs = new LinkedHashMap<String, String>();
 			for (Map.Entry<String, String> e : rseq.entrySet()) {

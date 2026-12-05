@@ -1899,6 +1899,8 @@ WR.restore
         jmp   [b,x]
 WR.end
         leas  -3,s
+        ldb   #spritestream.REND        ; V2: not in the prototype : an interrupt taken past the
+        stb   ,s                        ; end record pushes over it, its code is written back
         sts   <m4.top
         lds   <m.saveS
         rts
