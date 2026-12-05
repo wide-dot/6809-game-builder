@@ -169,8 +169,11 @@ window and the sprite's page the cart window : the manager lives in the video
 half page `$4000-$5FFF`. gfxlock mounts there the half of the buffer it draws,
 so each half holds a copy of the manager and that buffer's save stack ; the
 two copies differ only by the direct page address of their stack's top.
-A game whose sprite pack uses the half page (background erase mode) cannot
-have both.
+A game whose sprite pack uses the half page (background erase mode) shares
+it : the pack's cells at its top, fewer of them (`nb_free_cells`,
+[sprites](sprites.md), *Backgrounds*), the manager's region below them. Its
+frame erases the pack's sprites, restores the streams, draws the streams,
+then the pack's sprites : each erased in the reverse order of its drawing.
 
 **The frame.** Inside the loop's single gfxlock section : `restore` first,
 then the draws. The bytes a draw saves are put back by the next `restore` of

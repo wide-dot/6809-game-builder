@@ -22,9 +22,16 @@ next_entry                    equ   5
 entry_size                    equ   7
 
 * ----- Cells List
+; the cells fill the video half page down from cell_start_adr ; a game that
+; shares the half page (a spritestream manager at $4000, docs/lang/en/sprites.md)
+; declares fewer cells before including the pack
+ IFNDEF nb_free_cells
 nb_free_cells                 equ   128
-cell_size                     equ   64     ; 64 bytes x 128 from $4000 to $5FFF
+ ENDC
+cell_size                     equ   64     ; 64 bytes x 128 from $4000 to $5FFF by default
+ IFNDEF cell_start_adr
 cell_start_adr                equ   $6000
+ ENDC
 
 Lst_FreeCellFirstEntry_0      fdb   Lst_FreeCell_0 ; Pointer to first entry in free cell list (buffer 0)
 Lst_FreeCell_0                fcb   nb_free_cells ; init of first free cell
